@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<title>BALSA EMPURRADOR — Monitor VSAT | Iderlan</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#04060e;color:#c8d8e8;font-family:'Courier New',monospace}
+
+/* ══ TOP BAR ══ */
+.top{
+  display:flex;align-items:center;height:46px;padding:0 12px;
+  background:#06080f;border-bottom:2px solid #3dae2b;
+  justify-content:space-between;flex-shrink:0;
+  box-shadow:0 2px 16px rgba(61,174,43,.14);
+}
+.top-logo{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.top-sq{width:28px;height:28px;border-radius:4px;background:linear-gradient(135deg,#0a2a48,#1a4a78);display:flex;align-items:center;justify-content:center;font-size:14px;border:1px solid #2a5a98;flex-shrink:0}
+.top-title{font-size:clamp(10px,1.4vw,13px);font-weight:700;color:#e0f0ff;letter-spacing:.3px}
+.top-sub{font-size:clamp(6px,.85vw,8px);letter-spacing:.8px;color:#3a5070}
+.top-kpis{display:flex;flex:1;justify-content:center;overflow:hidden}
+.kpi{display:flex;flex-direction:column;align-items:center;padding:0 clamp(5px,.9vw,11px);border-right:1px solid #0f1828;flex-shrink:0}
+.kpi:last-child{border-right:none}
+.kpi-l{font-size:clamp(6px,.7vw,7px);letter-spacing:.5px;color:#3a5070;text-transform:uppercase}
+.kpi-v{font-size:clamp(11px,1.5vw,15px);font-weight:700;font-variant-numeric:tabular-nums;transition:color .4s}
+.kpi-u{font-size:clamp(5px,.65vw,7px);color:#3a5070}
+.top-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.clk{font-size:10px;color:#3a5070;font-variant-numeric:tabular-nums}
+
+/* ENERGIA STRIP */
+.energy-strip{
+  display:flex;align-items:center;height:26px;padding:0 10px;gap:0;
+  background:#030508;border-bottom:1px solid #0a1020;flex-shrink:0;
+}
+.en-lbl{font-size:7px;letter-spacing:1.5px;color:#fbbf24;flex-shrink:0;margin-right:8px;text-transform:uppercase}
+.en-item{display:flex;align-items:center;gap:4px;padding:0 10px;border-right:1px solid #0a1020;flex-shrink:0}
+.en-item:last-child{border-right:none}
+.en-icon{font-size:10px}
+.en-val{font-size:9px;font-weight:700;font-variant-numeric:tabular-nums;transition:color .4s}
+.en-l{font-size:7px;color:#3a5070;margin-left:2px}
+.bat-bar{width:36px;height:8px;background:#0a1020;border-radius:2px;overflow:hidden;border:1px solid #1a2535}
+.bat-fill{height:100%;border-radius:1px;transition:width .8s,background .5s}
+.day-night{display:flex;align-items:center;gap:4px;padding:0 10px;flex-shrink:0}
+.dn-icon{font-size:11px}
+.dn-txt{font-size:8px;font-weight:700;transition:color .4s}
+
+/* SAT STRIP */
+.sat-strip{
+  display:flex;align-items:center;height:20px;padding:0 10px;gap:0;
+  background:#030508;border-bottom:1px solid #0a1020;flex-shrink:0;overflow:hidden;
+}
+.sat-lbl{font-size:7px;letter-spacing:1.5px;color:#fbbf24;flex-shrink:0;margin-right:8px}
+.sk{font-size:8px;padding:0 8px;border-right:1px solid #0a1020;flex-shrink:0;font-variant-numeric:tabular-nums}
+.sk-l{font-size:6px;color:#1e3040;display:block}
+
+/* MODBUS STRIP */
+.mb-strip{
+  display:flex;align-items:center;height:18px;padding:0 8px;gap:0;
+  background:#02040a;border-bottom:1px solid #0a1020;flex-shrink:0;overflow:hidden;
+}
+.mb-lbl{font-size:7px;letter-spacing:1.5px;color:#22d3ee;flex-shrink:0;margin-right:6px}
+.mbr{font-size:7px;padding:0 7px;border-right:1px solid #0a1020;flex-shrink:0;color:#22d3ee;font-variant-numeric:tabular-nums}
+.mbr-l{font-size:5px;color:#1e3040;display:block}
+
+/* ALARM */
+.alarm{height:18px;background:#020408;border-bottom:1px solid #0a1020;overflow:hidden;display:flex;align-items:center;flex-shrink:0}
+.a-inner{display:flex;gap:26px;white-space:nowrap;animation:scroll 34s linear infinite;padding:0 10px}
+@keyframes scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.ag{font-size:7px;color:#3dae2b}.ay{font-size:7px;color:#e8a020}.ar{font-size:7px;color:#e24b4a}
+
+/* LAYOUT */
+.main{display:grid;grid-template-columns:1fr 1fr 0.85fr 0.85fr;height:calc(100vh - 128px);min-height:400px}
+.col{display:flex;flex-direction:column;border-right:1px solid #0a1020;overflow:hidden}
+.col:last-child{border-right:none}
+.col-hdr{padding:5px 9px;font-size:clamp(7px,.85vw,8px);font-weight:700;letter-spacing:1.2px;color:#3a5070;background:#06080f;border-bottom:1px solid #0a1020;display:flex;justify-content:space-between;align-items:center;flex-shrink:0;text-transform:uppercase}
+.badge{font-size:6px;padding:2px 5px;border-radius:7px;font-weight:600;flex-shrink:0}
+.bg{background:#0a1e0a;color:#3dae2b;border:1px solid #3dae2b44}
+.bb{background:#0a1428;color:#3b82f6;border:1px solid #3b82f644}
+.by{background:#1e1200;color:#e8a020;border:1px solid #e8a02044}
+.bc{background:#061820;color:#22d3ee;border:1px solid #22d3ee44}
+.bs{background:#1e1600;color:#fbbf24;border:1px solid #fbbf2444}
+.col-body{flex:1;overflow:hidden;position:relative}
+canvas.cv{display:block;width:100%;height:100%}
+
+/* PAINEL DIREITO */
+.rscroll{flex:1;overflow-y:auto;overflow-x:hidden}
+.rscroll::-webkit-scrollbar{width:3px}
+.rscroll::-webkit-scrollbar-thumb{background:#1a2535}
+.sec{padding:6px 9px;border-bottom:1px solid #080c14}
+.sec-t{font-size:7px;letter-spacing:1.5px;color:#3a5070;margin-bottom:4px;text-transform:uppercase}
+.fc{background:#04070d;border:1px solid #0a1020;border-radius:3px;padding:5px 7px;margin-bottom:3px}
+.fc-n{font-size:9px;font-weight:700;margin-bottom:2px}
+.fc-eq{font-size:10px;font-style:italic;color:#b8c8d8}
+.fc-v{font-size:7px;color:#2a3a50;margin-top:1px;line-height:1.5}
+.fc-live{font-size:9px;font-weight:700;margin-top:2px;transition:color .4s;font-variant-numeric:tabular-nums}
+.mr{display:flex;justify-content:space-between;align-items:center;padding:3px 0;border-bottom:1px solid #04070d}
+.mr:last-child{border-bottom:none}
+.mr-l{font-size:8px;color:#3a5070}
+.mr-v{font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;transition:color .4s}
+.mr-u{font-size:7px;color:#1a2a38}
+.mbar{height:3px;background:#0a1020;border-radius:1px;margin-top:2px;overflow:hidden}
+.mfill{height:100%;border-radius:1px;transition:width .5s,background .4s}
+.gauges-row{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:5px 9px;border-bottom:1px solid #080c14}
+.gauge-card{background:#04070d;border:1px solid #0a1020;border-radius:3px;padding:3px;display:flex;flex-direction:column;align-items:center}
+.gauge-lbl{font-size:6px;letter-spacing:.8px;color:#3a5070;text-transform:uppercase;margin-bottom:1px}
+canvas.gc{display:block}
+.gauge-val{font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;transition:color .4s}
+.gauge-unit{font-size:6px;color:#3a5070}
+.sr{display:flex;justify-content:space-between;font-size:8px;padding:3px 0;border-bottom:1px solid #04070d}
+.sr:last-child{border-bottom:none}
+.sr-l{color:#3a5070}
+.s-ok{color:#3dae2b;font-weight:700}
+.s-w{color:#e8a020;font-weight:700;animation:pulse .8s step-end infinite}
+.s-e{color:#e24b4a;font-weight:700;animation:pulse .5s step-end infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.15}}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="top">
+  <div class="top-logo">
+    <div class="top-sq">⚓</div>
+    <div>
+      <div class="top-title">BALSA EMPURRADOR — MONITOR VSAT SOLAR/BATERIA | REGIÃO NORTE</div>
+      <div class="top-sub">PT100 · MODBUS RTU · ENERGIA SOLAR+BATERIA 24H · DEV: IDERLAN</div>
+    </div>
+  </div>
+  <div class="top-kpis">
+    <div class="kpi"><span class="kpi-l">T-01</span><span class="kpi-v" id="k1" style="color:#e8a020">42,5</span><span class="kpi-u">°C</span></div>
+    <div class="kpi"><span class="kpi-l">T-02</span><span class="kpi-v" id="k2" style="color:#3dae2b">28,3</span><span class="kpi-u">°C</span></div>
+    <div class="kpi"><span class="kpi-l">T-03</span><span class="kpi-v" id="k3" style="color:#3b82f6">15,1</span><span class="kpi-u">°C</span></div>
+    <div class="kpi"><span class="kpi-l">T-04</span><span class="kpi-v" id="k4" style="color:#e24b4a">68,0</span><span class="kpi-u">°C</span></div>
+    <div class="kpi"><span class="kpi-l">☀ Solar</span><span class="kpi-v" id="k-sol" style="color:#fbbf24">185</span><span class="kpi-u">W</span></div>
+    <div class="kpi"><span class="kpi-l">🔋 Bat.</span><span class="kpi-v" id="k-bat" style="color:#3dae2b">87</span><span class="kpi-u">%</span></div>
+    <div class="kpi"><span class="kpi-l">🛰 VSAT</span><span class="kpi-v" id="k-vsat" style="color:#22d3ee">OK</span></div>
+    <div class="kpi"><span class="kpi-l">Rota</span><span class="kpi-v" id="k-rota" style="color:#22d3ee" style="font-size:9px">→Codajás</span></div>
+  </div>
+  <div class="top-right">
+    <span class="clk" id="clk">--:--:--</span>
+  </div>
+</div>
+
+<!-- ENERGIA STRIP -->
+<div class="energy-strip">
+  <span class="en-lbl">⚡ ENERGIA</span>
+  <div class="en-item">
+    <span class="en-icon" id="dn-icon">☀</span>
+    <span class="en-val" id="dn-txt" style="color:#fbbf24">DIA</span>
+  </div>
+  <div class="en-item">
+    <span class="en-icon">☀</span>
+    <span class="en-val" id="sol-w" style="color:#fbbf24">185W</span>
+    <span class="en-l">Painel Solar 200Wp</span>
+  </div>
+  <div class="en-item">
+    <span class="en-icon">⚙</span>
+    <span class="en-val" id="mppt-v" style="color:#3dae2b">MPPT</span>
+    <span class="en-l" id="mppt-txt">24V / 7,7A</span>
+  </div>
+  <div class="en-item">
+    <span class="en-icon">🔋</span>
+    <span class="en-val" id="bat-pct" style="color:#3dae2b">87%</span>
+    <span class="bat-bar"><div class="bat-fill" id="bat-fill" style="width:87%;background:#3dae2b"></div></span>
+    <span class="en-l">200Ah LiFePO4</span>
+  </div>
+  <div class="en-item">
+    <span class="en-icon">📡</span>
+    <span class="en-val" id="vsat-w" style="color:#22d3ee">25W</span>
+    <span class="en-l">VSAT consumo</span>
+  </div>
+  <div class="en-item">
+    <span class="en-icon">⏱</span>
+    <span class="en-val" id="aut-h" style="color:#3dae2b">96h</span>
+    <span class="en-l">Autonomia bat.</span>
+  </div>
+  <div class="en-item">
+    <span class="en-icon">🔌</span>
+    <span class="en-val" id="gen-st" style="color:#334155">STBY</span>
+    <span class="en-l">Gerador 1kVA</span>
+  </div>
+  <div class="day-night">
+    <span class="en-l" id="hora-txt">Ciclo: DIA 06h-18h</span>
+  </div>
+</div>
+
+<!-- SAT STRIP -->
+<div class="sat-strip">
+  <span class="sat-lbl">🛰 VSAT</span>
+  <span class="sk" style="color:#fbbf24"><span class="sk-l">SINAL</span><span id="ss1">-72dBm</span></span>
+  <span class="sk" style="color:#22d3ee"><span class="sk-l">LATÊNCIA</span><span id="ss2">340ms</span></span>
+  <span class="sk" style="color:#3dae2b"><span class="sk-l">UPTIME</span>99,8%</span>
+  <span class="sk" style="color:#3b82f6"><span class="sk-l">PROTOCOLO</span>VSAT/IP</span>
+  <span class="sk" style="color:#e8a020"><span class="sk-l">PRÓX.MUNICÍPIO</span><span id="ss4">Codajás</span></span>
+  <span class="sk" style="color:#fbbf24"><span class="sk-l">☀ IRRAD.</span><span id="ss5">820 W/m²</span></span>
+  <span class="sk" style="color:#3dae2b"><span class="sk-l">BAT.V</span><span id="ss6">26,4V</span></span>
+  <span class="sk" style="color:#22d3ee"><span class="sk-l">TEMP.BAT</span><span id="ss7">38°C</span></span>
+</div>
+
+<!-- MODBUS STRIP -->
+<div class="mb-strip">
+  <span class="mb-lbl">MODBUS</span>
+  <span class="mbr"><span class="mbr-l">40001 T01×10</span><span id="mb1">425</span></span>
+  <span class="mbr"><span class="mbr-l">40002 T02×10</span><span id="mb2">283</span></span>
+  <span class="mbr"><span class="mbr-l">40003 T03×10</span><span id="mb3">151</span></span>
+  <span class="mbr"><span class="mbr-l">40004 T04×10</span><span id="mb4">680</span></span>
+  <span class="mbr"><span class="mbr-l">40005 Ω PT1×10</span><span id="mb5">1164</span></span>
+  <span class="mbr"><span class="mbr-l">40011 BAT%×10</span><span id="mb11">870</span></span>
+  <span class="mbr"><span class="mbr-l">40012 SOLAR W</span><span id="mb12">185</span></span>
+  <span class="mbr"><span class="mbr-l">40013 DIA/NOITE</span><span id="mb13">1</span></span>
+  <span class="mbr"><span class="mbr-l">00001 ALARME</span><span id="mb14" style="color:#22d3ee">0</span></span>
+  <span class="mbr"><span class="mbr-l">CRC16</span><span id="mb15" style="font-size:6px">01 03 00 00</span></span>
+</div>
+
+<!-- ALARM -->
+<div class="alarm">
+  <div class="a-inner">
+    <span class="ag">▸ PT100: R(T)=R₀·(1+α·T+β·T²) | R₀=100Ω | α=3,9083×10⁻³ | ΔR=0,385Ω/°C</span>
+    <span class="ay">▸ ENERGIA: Painel 200Wp→MPPT→LiFePO4 200Ah | VSAT 25W | Autonomia ~96h noturna</span>
+    <span class="ag">▸ DIESEL: sólido &lt;0°C | viscoso 0-20°C | líquido 20-60°C | vapores &gt;60°C</span>
+    <span class="ay">▸ BALSA EMPURRADOR: Empurrador+Chata | Rio Solimões-Amazonas | Entregas municipais</span>
+    <span class="ag">▸ MPPT: Maximum Power Point Tracking | η≈97% | Vmp=18V→24V bat | Icc≈11A</span>
+    <span class="ay">▸ LiFePO4: 200Ah×24V=4,8kWh | DoD 80% → 3,84kWh útil | ciclos &gt;3000 | T: -20+60°C</span>
+    <span class="ag">▸ PT100: R(T)=R₀·(1+α·T+β·T²) | R₀=100Ω | α=3,9083×10⁻³ | ΔR=0,385Ω/°C</span>
+    <span class="ay">▸ ENERGIA: Painel 200Wp→MPPT→LiFePO4 200Ah | VSAT 25W | Autonomia ~96h noturna</span>
+  </div>
+</div>
+
+<!-- 4 COLUNAS -->
+<div class="main">
+  <div class="col">
+    <div class="col-hdr"><span>Balsa Empurrador — Rio Solimões</span><span class="badge bg">AO VIVO</span></div>
+    <div class="col-body"><canvas class="cv" id="cv1"></canvas></div>
+  </div>
+  <div class="col">
+    <div class="col-hdr"><span>Tanques & PT100 — Estado Físico</span><span class="badge by">INSTRUMENTAÇÃO</span></div>
+    <div class="col-body"><canvas class="cv" id="cv2"></canvas></div>
+  </div>
+  <div class="col">
+    <div class="col-hdr"><span>Trends & Energia & Rota</span><span class="badge bs">SATÉLITE</span></div>
+    <div class="col-body"><canvas class="cv" id="cv3"></canvas></div>
+  </div>
+  <div class="col">
+    <div class="col-hdr"><span>Física & Modbus & Status</span><span class="badge bc">ANÁLISE</span></div>
+    <div class="rscroll">
+
+      <div class="sec">
+        <div class="sec-t">Pt100 & Sistema Solar</div>
+        <div class="fc">
+          <div class="fc-n" style="color:#e8a020">R(T) = R₀·(1 + α·T + β·T²)</div>
+          <div class="fc-eq">Resistência Pt100 IEC 60751</div>
+          <div class="fc-v">R₀=100Ω | α=3,9083×10⁻³ | β=-5,775×10⁻⁷</div>
+          <div class="fc-live" id="eq1" style="color:#e8a020">R(42°C) = 116,4 Ω</div>
+        </div>
+        <div class="fc">
+          <div class="fc-n" style="color:#fbbf24">P_solar = G·A·η</div>
+          <div class="fc-eq">Potência painel solar</div>
+          <div class="fc-v">G=irradiância W/m² | A=1,6m² | η=20%</div>
+          <div class="fc-live" id="eq2" style="color:#fbbf24">P = 820×1,6×0,20 = 185W</div>
+        </div>
+        <div class="fc">
+          <div class="fc-n" style="color:#3dae2b">E_bat = V·Ah·DoD</div>
+          <div class="fc-eq">Energia útil bateria</div>
+          <div class="fc-v">24V × 200Ah × 80% DoD = 3,84kWh</div>
+          <div class="fc-live" id="eq3" style="color:#3dae2b">Autonomia = 3840/25W = 154h</div>
+        </div>
+        <div class="fc">
+          <div class="fc-n" style="color:#22d3ee">Modbus: 40011 = Bat%×10</div>
+          <div class="fc-eq">Registro bateria</div>
+          <div class="fc-v">870 → 87,0% | 40012 = W solar</div>
+          <div class="fc-live" id="eq4" style="color:#22d3ee">40011=870 | 40012=185</div>
+        </div>
+      </div>
+
+      <div class="gauges-row">
+        <div class="gauge-card">
+          <div class="gauge-lbl">PT100-01</div>
+          <canvas class="gc" id="gc1" width="70" height="44"></canvas>
+          <div class="gauge-val" id="gv1" style="color:#e8a020">42,5</div>
+          <div class="gauge-unit">°C</div>
+        </div>
+        <div class="gauge-card">
+          <div class="gauge-lbl">PT100-02</div>
+          <canvas class="gc" id="gc2" width="70" height="44"></canvas>
+          <div class="gauge-val" id="gv2" style="color:#3dae2b">28,3</div>
+          <div class="gauge-unit">°C</div>
+        </div>
+        <div class="gauge-card">
+          <div class="gauge-lbl">☀ Solar</div>
+          <canvas class="gc" id="gc3" width="70" height="44"></canvas>
+          <div class="gauge-val" id="gv3" style="color:#fbbf24">185</div>
+          <div class="gauge-unit">W</div>
+        </div>
+        <div class="gauge-card">
+          <div class="gauge-lbl">🔋 Bateria</div>
+          <canvas class="gc" id="gc4" width="70" height="44"></canvas>
+          <div class="gauge-val" id="gv4" style="color:#3dae2b">87</div>
+          <div class="gauge-unit">%</div>
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-t">Medições</div>
+        <div class="mr"><span class="mr-l">PT100-01 (Ω)</span><span><span class="mr-v" id="m1" style="color:#e8a020">116,4</span><span class="mr-u"> Ω</span></span></div>
+        <div class="mbar"><div class="mfill" id="mf1" style="background:#e8a020;width:55%"></div></div>
+        <div class="mr"><span class="mr-l">PT100-02 (Ω)</span><span><span class="mr-v" id="m2" style="color:#3dae2b">111,0</span><span class="mr-u"> Ω</span></span></div>
+        <div class="mbar"><div class="mfill" id="mf2" style="background:#3dae2b;width:40%"></div></div>
+        <div class="mr"><span class="mr-l">Solar (W)</span><span><span class="mr-v" id="m3" style="color:#fbbf24">185</span><span class="mr-u"> W</span></span></div>
+        <div class="mbar"><div class="mfill" id="mf3" style="background:#fbbf24;width:93%"></div></div>
+        <div class="mr"><span class="mr-l">Bateria (%)</span><span><span class="mr-v" id="m4" style="color:#3dae2b">87</span><span class="mr-u"> %</span></span></div>
+        <div class="mbar"><div class="mfill" id="mf4" style="background:#3dae2b;width:87%"></div></div>
+        <div class="mr"><span class="mr-l">Tensão bat. (V)</span><span><span class="mr-v" id="m5" style="color:#3dae2b">26,4</span><span class="mr-u"> V</span></span></div>
+        <div class="mr"><span class="mr-l">Corrente MPPT</span><span><span class="mr-v" id="m6" style="color:#fbbf24">7,7</span><span class="mr-u"> A</span></span></div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-t">Status do Sistema</div>
+        <div class="sr"><span class="sr-l">VSAT Satélite</span><span class="s-ok" id="s1">ONLINE ✓</span></div>
+        <div class="sr"><span class="sr-l">Painel Solar</span><span class="s-ok" id="s2">185W ✓</span></div>
+        <div class="sr"><span class="sr-l">MPPT</span><span class="s-ok" id="s3">CARREGANDO ✓</span></div>
+        <div class="sr"><span class="sr-l">Bateria LiFePO4</span><span class="s-ok" id="s4">87% ✓</span></div>
+        <div class="sr"><span class="sr-l">Gerador 1kVA</span><span id="s5" style="color:#334155;font-weight:700">STAND-BY</span></div>
+        <div class="sr"><span class="sr-l">PT100-01</span><span class="s-ok" id="s6">NORMAL ✓</span></div>
+        <div class="sr"><span class="sr-l">PT100-02</span><span class="s-ok" id="s7">NORMAL ✓</span></div>
+        <div class="sr"><span class="sr-l">PT100-03</span><span class="s-w" id="s8">VISCOSO ▲</span></div>
+        <div class="sr"><span class="sr-l">PT100-04</span><span class="s-e" id="s9">VAPOR ✕</span></div>
+        <div class="sr"><span class="sr-l">Ciclo Energia</span><span class="s-ok" id="s10">DIA ☀</span></div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-t">Modbus RTU — Registros</div>
+        <div class="sr"><span class="sr-l">40001 Temp T-01×10</span><span id="r1" style="color:#22d3ee;font-weight:700">425</span></div>
+        <div class="sr"><span class="sr-l">40002 Temp T-02×10</span><span id="r2" style="color:#22d3ee;font-weight:700">283</span></div>
+        <div class="sr"><span class="sr-l">40003 Temp T-03×10</span><span id="r3" style="color:#22d3ee;font-weight:700">151</span></div>
+        <div class="sr"><span class="sr-l">40004 Temp T-04×10</span><span id="r4" style="color:#22d3ee;font-weight:700">680</span></div>
+        <div class="sr"><span class="sr-l">40005 Ω PT100-01×10</span><span id="r5" style="color:#e8a020;font-weight:700">1164</span></div>
+        <div class="sr"><span class="sr-l">40006 Ω PT100-02×10</span><span id="r6" style="color:#3dae2b;font-weight:700">1110</span></div>
+        <div class="sr"><span class="sr-l">40007 Ω PT100-03×10</span><span id="r7" style="color:#3b82f6;font-weight:700">1058</span></div>
+        <div class="sr"><span class="sr-l">40008 Ω PT100-04×10</span><span id="r8" style="color:#e24b4a;font-weight:700">1262</span></div>
+        <div class="sr"><span class="sr-l">40011 Bateria×10</span><span id="r11" style="color:#3dae2b;font-weight:700">870</span></div>
+        <div class="sr"><span class="sr-l">40012 Solar W</span><span id="r12" style="color:#fbbf24;font-weight:700">185</span></div>
+        <div class="sr"><span class="sr-l">40013 Dia/Noite</span><span id="r13" style="color:#fbbf24;font-weight:700">1</span></div>
+        <div class="sr"><span class="sr-l">00001 Alarme vapor</span><span id="r14" style="color:#3dae2b;font-weight:700">0</span></div>
+        <div class="sr"><span class="sr-l">Frame CRC16</span><span id="r-frame" style="color:#22d3ee;font-size:7px">01 03 00 00 00 0D CRC</span></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+/* ══ COMPAT ══ */
+function rrect(ctx,x,y,w,h,r){
+  r=Math.min(r,w/2,h/2);
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.arcTo(x+w,y,x+w,y+r,r);
+  ctx.lineTo(x+w,y+h-r);ctx.arcTo(x+w,y+h,x+w-r,y+h,r);
+  ctx.lineTo(x+r,y+h);ctx.arcTo(x,y+h,x,y+h-r,r);
+  ctx.lineTo(x,y+r);ctx.arcTo(x,y,x+r,y,r);
+  ctx.closePath();
+}
+
+/* ══ CLOCK ══ */
+function pad(n){return String(n).padStart(2,'0')}
+setInterval(()=>{
+  const d=new Date();
+  const e=document.getElementById('clk');
+  if(e) e.textContent=pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds());
+},1000);
+
+/* ══ FÍSICA PT100 ══ */
+const R0=100, ALPHA=3.9083e-3, BETA=-5.775e-7;
+function pt100R(T){return R0*(1+ALPHA*T+BETA*T*T);}
+function densidadeDiesel(T){return 850/(1+8e-4*(T-20));}
+function viscosidade(T){return 3e-5*Math.exp(2500/(T+273.15));}
+function estadoFisico(T,tipo){
+  if(tipo==='diesel'||tipo==='s10'){
+    if(T<0)return 'SÓLIDO';if(T<20)return 'VISCOSO';if(T<60)return 'LÍQUIDO';return 'VAPORES';
+  }
+  if(tipo==='gasolina'){
+    if(T<-40)return 'SÓLIDO';if(T<10)return 'VISCOSO';if(T<50)return 'LÍQUIDO';return 'VAPORES';
+  }
+  if(T<10)return 'SÓLIDO';if(T<40)return 'VISCOSO';if(T<80)return 'LÍQUIDO';return 'VAPORES';
+}
+function corEstado(e){
+  if(e==='SÓLIDO')return '#60a0e0';if(e==='VISCOSO')return '#e8a020';if(e==='LÍQUIDO')return '#3dae2b';return '#e24b4a';
+}
+
+/* ══ CRC16 MODBUS ══ */
+function crc16(data){
+  let crc=0xFFFF;
+  for(let i=0;i<data.length;i++){crc^=data[i];for(let j=0;j<8;j++)crc=(crc&1)?(crc>>1)^0xA001:(crc>>1);}
+  return crc;
+}
+function mbFrame(id,fn,reg,n){
+  const d=[id,fn,(reg>>8)&0xFF,reg&0xFF,(n>>8)&0xFF,n&0xFF];
+  const c=crc16(d);
+  return d.concat([c&0xFF,(c>>8)&0xFF]).map(b=>b.toString(16).toUpperCase().padStart(2,'0')).join(' ');
+}
+
+/* ══ CICLO DIA/NOITE ══ */
+// Simula ciclo completo de 120 segundos = 1 dia completo (60s dia, 60s noite)
+const CICLO_TOTAL=120; // segundos de simulação = 1 dia/noite completo
+function getDayNight(t){
+  const fase=(t%CICLO_TOTAL)/CICLO_TOTAL; // 0..1
+  const isDia=fase<0.5; // primeira metade = dia, segunda = noite
+  const horaSimul=Math.floor(fase*24); // hora simulada 0-23
+  // irradiância solar: curva senoidal durante o dia
+  let irrad=0;
+  if(isDia){
+    const diaFase=(fase/0.5); // 0..1 dentro do dia
+    irrad=Math.max(0,Math.sin(diaFase*Math.PI)*1000);
+  }
+  // potência solar com variação de nuvens
+  const nuv=0.85+0.15*Math.sin(t*.7+1.2);
+  const pSolar=irrad*1.6*0.20*nuv; // P=G×A×η
+  return{isDia,fase,horaSimul,irrad:irrad*nuv,pSolar};
+}
+
+/* ══ BATERIA ══ */
+let batPct=90; // começa em 90%
+const BAT_AH=200, BAT_V=24, VSAT_W=25, TOTAL_CARGA_W=35; // VSAT + sensores + roteador
+function updateBat(dt,pSolar,isDia){
+  const balanco=pSolar-TOTAL_CARGA_W; // W positivo = carregando, negativo = descarregando
+  // 1 segundo real = variação de bateria
+  const dEnergia=balanco*dt/3600; // Wh
+  const capacidade=BAT_AH*BAT_V; // Wh total = 4800Wh
+  const dPct=dEnergia/capacidade*100;
+  batPct=Math.max(15,Math.min(100,batPct+dPct));
+}
+
+/* ══ ROTA ══ */
+const ROTA=[
+  {nome:'Manaus',    lat:-3.10,lon:-60.02},
+  {nome:'Manacapuru',lat:-3.30,lon:-60.61},
+  {nome:'Codajás',   lat:-3.84,lon:-62.09},
+  {nome:'Coari',     lat:-4.08,lon:-63.13},
+  {nome:'Tefé',      lat:-3.36,lon:-64.71},
+  {nome:'Jutaí',     lat:-2.76,lon:-66.77},
+];
+let navProg=0.12;
+
+function navPos(){
+  const n=ROTA.length-1;
+  const idx=Math.min(Math.floor(navProg*n),n-1);
+  const frac=(navProg*n)-idx;
+  const a=ROTA[idx],b=ROTA[Math.min(idx+1,n)];
+  return{lat:a.lat+(b.lat-a.lat)*frac,lon:a.lon+(b.lon-a.lon)*frac,
+    proximo:ROTA[Math.min(idx+1,n)].nome,atual:a.nome,idx};
+}
+
+/* ══ DEMO FASES ══ */
+const STEP=10000;
+const PHASES=[
+  {name:'① SAINDO MANAUS — CALOR',fn:(p)=>([38+p*7,35+p*5,28+p*4,64+p*9])},
+  {name:'② CHUVA NO RIO — RESFRIA',fn:(p)=>([45-p*22,40-p*19,32-p*19,73-p*16])},
+  {name:'③ NOITE — DIESEL VISCOSIA',fn:(p)=>([23-p*12,21-p*9,13-p*7,57-p*11])},
+  {name:'④ AMANHECER — AQUECE',fn:(p)=>([11+p*32,12+p*26,6+p*26,46+p*26])},
+  {name:'⑤ ENTREGA CODAJÁS',fn:(p)=>([43+p*4,38+p*3,32+p*2,72+p*10])},
+];
+
+let elapsed=0,paused=false,lastTs=null;
+let animT=0,waveT=0;
+const TMAX=80;
+const TR={t1:[],t2:[],t3:[],t4:[],bat:[],sol:[]};
+let tTick=0;
+
+function getState(){
+  const tot=STEP*PHASES.length;
+  const e=elapsed%tot;
+  const pi=Math.min(Math.floor(e/STEP),PHASES.length-1);
+  const p=Math.max(0,Math.min(1,(e-pi*STEP)/STEP));
+  const ep=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
+  const ts=PHASES[pi].fn(ep);
+  return{t:ts,pi,p,phase:PHASES[pi]};
+}
+
+function pushTrend(ts,sol,bat){
+  tTick++;if(tTick%5!==0)return;
+  TR.t1.push(ts[0]);TR.t2.push(ts[1]);TR.t3.push(ts[2]);TR.t4.push(ts[3]);
+  TR.bat.push(bat);TR.sol.push(sol);
+  if(TR.t1.length>TMAX)['t1','t2','t3','t4','bat','sol'].forEach(k=>TR[k].shift());
+}
+
+/* ══ UI UPDATE ══ */
+function updateUI(st,dn){
+  const{t,phase}=st;
+  const tipos=['diesel','gasolina','s10','oleo'];
+  const estados=t.map((temp,i)=>estadoFisico(temp,tipos[i]));
+  const cors=estados.map(e=>corEstado(e));
+  const R=t.map(temp=>pt100R(temp));
+  const pos=navPos();
+  const alarme=estados.some(e=>e==='VAPORES'||e==='SÓLIDO')?1:0;
+  const batCor=batPct>50?'#3dae2b':batPct>25?'#e8a020':'#e24b4a';
+
+  function sv(id,v){const e=document.getElementById(id);if(e)e.textContent=v}
+  function sc(id,c){const e=document.getElementById(id);if(e)e.style.color=c}
+  function sw(id,w){const e=document.getElementById(id);if(e)e.style.width=Math.max(0,Math.min(100,w))+'%'}
+  function sb(id,c){const e=document.getElementById(id);if(e)e.style.background=c}
+  function sst(id,txt,cls){const e=document.getElementById(id);if(e){e.textContent=txt;e.className=cls||'';}}
+  const fmt=(v,d)=>v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+
+  // topbar
+  t.forEach((temp,i)=>{sv('k'+(i+1),fmt(temp,1));sc('k'+(i+1),cors[i]);});
+  sv('k-sol',Math.round(dn.pSolar)+'W');sc('k-sol',dn.isDia?'#fbbf24':'#334155');
+  sv('k-bat',Math.round(batPct)+'%');sc('k-bat',batCor);
+  sv('k-vsat',batPct>15?'OK':'LOW');sc('k-vsat',batPct>15?'#22d3ee':'#e24b4a');
+  sv('k-rota','→'+pos.proximo);
+
+  // energy strip
+  const isDia=dn.isDia;
+  const dniEl=document.getElementById('dn-icon');if(dniEl)dniEl.textContent=isDia?'☀':'🌙';
+  const dntEl=document.getElementById('dn-txt');if(dntEl){dntEl.textContent=isDia?'DIA':'NOITE';dntEl.style.color=isDia?'#fbbf24':'#a78bfa';}
+  sv('sol-w',Math.round(dn.pSolar)+'W');sc('sol-w',isDia?'#fbbf24':'#334155');
+  sv('mppt-v',isDia?'MPPT':'MPPT');sc('mppt-v',isDia&&dn.pSolar>5?'#3dae2b':'#334155');
+  sv('mppt-txt',isDia&&dn.pSolar>5?(dn.pSolar/24).toFixed(1)+'A':'-- A');
+  sv('bat-pct',Math.round(batPct)+'%');sc('bat-pct',batCor);
+  const batFillEl=document.getElementById('bat-fill');
+  if(batFillEl){batFillEl.style.width=batPct+'%';batFillEl.style.background=batCor;}
+  sv('aut-h',Math.round(batPct*BAT_AH*BAT_V/100*0.8/TOTAL_CARGA_W)+'h');
+  sv('gen-st',batPct<20?'RUN':'STBY');sc('gen-st',batPct<20?'#e24b4a':'#334155');
+  sv('hora-txt','Ciclo: '+(isDia?'☀ DIA':'🌙 NOITE')+' | H'+pad(dn.horaSimul)+'h sim.');
+
+  // sat strip
+  sv('ss1',(isDia?-72:-78+Math.round(Math.sin(animT*.3)*3))+'dBm');
+  sv('ss2',Math.round(340+Math.sin(animT*.8)*40)+'ms');
+  sv('ss4',pos.proximo);
+  sv('ss5',isDia?Math.round(dn.irrad)+' W/m²':'0 W/m² (noite)');
+  sv('ss6',(batPct>80?26.4:batPct>50?25.8:batPct>30?24.6:23.8).toFixed(1)+'V');
+  sv('ss7',Math.round(30+batPct*.1+(isDia?5:0))+'°C');
+
+  // modbus strip
+  t.forEach((temp,i)=>sv('mb'+(i+1),Math.round(temp*10)));
+  sv('mb5',Math.round(R[0]*10));
+  sv('mb11',Math.round(batPct*10));
+  sv('mb12',Math.round(dn.pSolar));
+  sv('mb13',isDia?1:0);
+  const mb14=document.getElementById('mb14');if(mb14){mb14.textContent=alarme;mb14.style.color=alarme?'#e24b4a':'#22d3ee';}
+  sv('mb15',mbFrame(1,3,0,13).slice(0,20));
+
+  // equations
+  sv('eq1','R('+fmt(t[0],1)+'°C) = '+pt100R(t[0]).toFixed(1)+' Ω');sc('eq1','#e8a020');
+  const G=dn.irrad,pSol=dn.pSolar;
+  sv('eq2','P='+G.toFixed(0)+'×1,6×0,20='+pSol.toFixed(0)+'W');sc('eq2',isDia?'#fbbf24':'#334155');
+  const aut=Math.round(batPct*BAT_AH*BAT_V/100*0.8/TOTAL_CARGA_W);
+  sv('eq3','Aut='+Math.round(batPct/100*3840)+'/'+TOTAL_CARGA_W+'W='+aut+'h');sc('eq3','#3dae2b');
+  sv('eq4','40011='+Math.round(batPct*10)+' | 40012='+Math.round(pSol));sc('eq4','#22d3ee');
+
+  // gauges
+  drawGauge('gc1',t[0],-20,100,cors[0]);sv('gv1',fmt(t[0],1));sc('gv1',cors[0]);
+  drawGauge('gc2',t[1],-20,100,cors[1]);sv('gv2',fmt(t[1],1));sc('gv2',cors[1]);
+  drawGauge('gc3',dn.pSolar,0,200,'#fbbf24');sv('gv3',Math.round(dn.pSolar));
+  drawGauge('gc4',batPct,0,100,batCor);sv('gv4',Math.round(batPct));sc('gv4',batCor);
+
+  // medições
+  sv('m1',R[0].toFixed(1));sc('m1','#e8a020');sw('mf1',(R[0]-100)/38*100);sb('mf1','#e8a020');
+  sv('m2',R[1].toFixed(1));sc('m2','#3dae2b');sw('mf2',(R[1]-100)/38*100);sb('mf2','#3dae2b');
+  sv('m3',Math.round(dn.pSolar));sc('m3',isDia?'#fbbf24':'#334155');sw('mf3',dn.pSolar/200*100);sb('mf3','#fbbf24');
+  sv('m4',Math.round(batPct));sc('m4',batCor);sw('mf4',batPct);sb('mf4',batCor);
+  sv('m5',(batPct>80?26.4:batPct>50?25.8:batPct>30?24.6:23.8).toFixed(1));sc('m5',batCor);
+  sv('m6',isDia&&dn.pSolar>5?(dn.pSolar/24).toFixed(1):'0,0');sc('m6',isDia?'#fbbf24':'#334155');
+
+  // status
+  sst('s1',batPct>15?'ONLINE ✓':'DEGRADADO ▲',batPct>15?'s-ok':'s-w');
+  sst('s2',isDia&&dn.pSolar>10?Math.round(dn.pSolar)+'W ✓':'NOITE (bat.)','s-ok');
+  sst('s3',isDia&&dn.pSolar>5?'CARREGANDO ✓':'STANDBY',isDia&&dn.pSolar>5?'s-ok':'s-w');
+  sst('s4',Math.round(batPct)+'% '+(batPct>50?'✓':batPct>25?'▲':'✕'),batPct>50?'s-ok':batPct>25?'s-w':'s-e');
+  sv('s5',batPct<20?'RUN':'STAND-BY');sc('s5',batPct<20?'#e24b4a':'#334155');
+  const stCls=[
+    estados[0]==='VAPORES'||estados[0]==='SÓLIDO'?'s-e':estados[0]==='VISCOSO'?'s-w':'s-ok',
+    estados[1]==='VAPORES'||estados[1]==='SÓLIDO'?'s-e':estados[1]==='VISCOSO'?'s-w':'s-ok',
+    estados[2]==='VAPORES'||estados[2]==='SÓLIDO'?'s-e':estados[2]==='VISCOSO'?'s-w':'s-ok',
+    estados[3]==='VAPORES'||estados[3]==='SÓLIDO'?'s-e':estados[3]==='VISCOSO'?'s-w':'s-ok',
+  ];
+  ['s6','s7','s8','s9'].forEach((id,i)=>{sst(id,estados[i]+(stCls[i]==='s-ok'?' ✓':stCls[i]==='s-w'?' ▲':' ✕'),stCls[i]);});
+  sv('s10',isDia?'DIA ☀':'NOITE 🌙');sc('s10',isDia?'#fbbf24':'#a78bfa');
+
+  // registros modbus
+  t.forEach((temp,i)=>sv('r'+(i+1),Math.round(temp*10)));
+  R.forEach((r,i)=>sv('r'+(i+5),Math.round(r*10)));
+  sv('r11',Math.round(batPct*10));sv('r12',Math.round(dn.pSolar));sv('r13',isDia?1:0);
+  const r14=document.getElementById('r14');if(r14){r14.textContent=alarme;r14.style.color=alarme?'#e24b4a':'#3dae2b';}
+  sv('r-frame',mbFrame(1,3,0,13));
+}
+
+/* ══ GAUGE ══ */
+function drawGauge(id,val,mn,mx,col){
+  const c=document.getElementById(id);if(!c)return;
+  const ctx=c.getContext('2d'),W=c.width,H=c.height;
+  ctx.clearRect(0,0,W,H);
+  const cx=W/2,cy=H*.88,r=Math.min(W*.42,H*.7);
+  const startA=Math.PI*.78,sweep=Math.PI*1.44;
+  ctx.strokeStyle='#1a2535';ctx.lineWidth=4;ctx.lineCap='round';
+  ctx.beginPath();ctx.arc(cx,cy,r,startA,startA+sweep);ctx.stroke();
+  const pct=Math.max(0,Math.min(1,(val-mn)/(mx-mn)));
+  if(pct>0){
+    ctx.strokeStyle=col;ctx.lineWidth=4;ctx.shadowColor=col;ctx.shadowBlur=6;
+    ctx.beginPath();ctx.arc(cx,cy,r,startA,startA+sweep*pct);ctx.stroke();ctx.shadowBlur=0;
+  }
+  const na=startA+sweep*pct;
+  ctx.strokeStyle=col;ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+r*.7*Math.cos(na),cy+r*.7*Math.sin(na));ctx.stroke();
+  ctx.fillStyle=col;ctx.beginPath();ctx.arc(cx,cy,2.5,0,Math.PI*2);ctx.fill();
+  for(let i=0;i<=8;i++){
+    const a=startA+sweep*i/8;ctx.strokeStyle='#2a3a50';ctx.lineWidth=.7;
+    ctx.beginPath();ctx.moveTo(cx+(r+2)*Math.cos(a),cy+(r+2)*Math.sin(a));
+    ctx.lineTo(cx+(r-5)*Math.cos(a),cy+(r-5)*Math.sin(a));ctx.stroke();
+  }
+}
+
+/* ══ BALSA EMPURRADOR ══ */
+function drawBalsa(st,dn){
+  const cv=document.getElementById('cv1');if(!cv)return;
+  const pw=cv.parentElement.offsetWidth||300,ph=cv.parentElement.offsetHeight||440;
+  if(cv.width!==pw||cv.height!==ph){cv.width=pw;cv.height=ph;}
+  const ctx=cv.getContext('2d'),W=pw,H=ph;
+  ctx.clearRect(0,0,W,H);
+
+  const{t}=st;
+  const tipos=['diesel','gasolina','s10','oleo'];
+  const estados=t.map((temp,i)=>estadoFisico(temp,tipos[i]));
+  const cors=estados.map(e=>corEstado(e));
+  const isDia=dn.isDia;
+  const pSolar=dn.pSolar;
+
+  // ── CÉU DIA/NOITE ──
+  const skyH=H*.44;
+  let skyGrd=ctx.createLinearGradient(0,0,0,skyH);
+  if(isDia){
+    const dF=dn.fase/0.5; // 0..1 dentro do dia
+    // manhã=roxo, meio-dia=azul claro, tarde=laranja
+    if(dF<0.25){skyGrd.addColorStop(0,'#1a0a28');skyGrd.addColorStop(.6,'#2a1848');skyGrd.addColorStop(1,'#0a1828');}
+    else if(dF<0.7){skyGrd.addColorStop(0,'#0a2048');skyGrd.addColorStop(.5,'#1040a0');skyGrd.addColorStop(1,'#082030');}
+    else{skyGrd.addColorStop(0,'#2a1008');skyGrd.addColorStop(.4,'#804020');skyGrd.addColorStop(1,'#0a1828');}
+  }else{
+    skyGrd.addColorStop(0,'#010208');skyGrd.addColorStop(.6,'#030510');skyGrd.addColorStop(1,'#040814');
+  }
+  ctx.fillStyle=skyGrd;ctx.fillRect(0,0,W,skyH);
+
+  // SOL ou LUA
+  if(isDia){
+    const dF=dn.fase/0.5;
+    const sunX=W*.1+W*.8*dF;
+    const sunY=skyH*.7-skyH*.55*Math.sin(dF*Math.PI);
+    const sunR=16;
+    // raios sol
+    for(let i=0;i<12;i++){
+      const a=i/12*Math.PI*2+animT*.3;
+      const r1=sunR+4,r2=sunR+10+Math.sin(animT*2+i)*3;
+      ctx.strokeStyle=`rgba(255,220,60,${0.15+0.1*Math.sin(animT+i)})`;ctx.lineWidth=1;
+      ctx.beginPath();ctx.moveTo(sunX+r1*Math.cos(a),sunY+r1*Math.sin(a));
+      ctx.lineTo(sunX+r2*Math.cos(a),sunY+r2*Math.sin(a));ctx.stroke();
+    }
+    const sGrd=ctx.createRadialGradient(sunX,sunY,0,sunX,sunY,sunR);
+    sGrd.addColorStop(0,'rgba(255,240,100,1)');sGrd.addColorStop(.6,'rgba(255,200,40,0.9)');sGrd.addColorStop(1,'rgba(255,160,0,0)');
+    ctx.fillStyle=sGrd;ctx.shadowColor='rgba(255,220,60,0.6)';ctx.shadowBlur=20;
+    ctx.beginPath();ctx.arc(sunX,sunY,sunR,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+    // irradiância display
+    ctx.font='bold 8px Courier New';ctx.fillStyle='rgba(255,220,60,0.7)';
+    ctx.fillText(Math.round(dn.irrad)+' W/m²',sunX+20,sunY);
+  }else{
+    // LUA
+    const moonX=W*.75,moonY=skyH*.22;
+    ctx.fillStyle='rgba(200,210,230,0.85)';ctx.shadowColor='rgba(200,210,230,0.4)';ctx.shadowBlur=12;
+    ctx.beginPath();ctx.arc(moonX,moonY,10,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+    // cratera
+    ctx.fillStyle='rgba(160,170,190,0.4)';
+    ctx.beginPath();ctx.arc(moonX-3,moonY-2,3,0,Math.PI*2);ctx.fill();
+    ctx.beginPath();ctx.arc(moonX+4,moonY+3,2,0,Math.PI*2);ctx.fill();
+    // estrelas
+    for(let i=0;i<50;i++){
+      const sx=((i*137.5)%W);
+      const sy=skyH*.05+skyH*.8*((i*.618)%1);
+      const sa=0.4+0.6*Math.abs(Math.sin(animT*.4+i));
+      ctx.fillStyle=`rgba(200,220,255,${sa})`;
+      ctx.beginPath();ctx.arc(sx,sy,i%7===0?1.5:.6,0,Math.PI*2);ctx.fill();
+    }
+    // satélite passando
+    const satX=(animT*8)%(W+40)-20;
+    ctx.fillStyle='rgba(251,191,36,0.8)';ctx.shadowColor='rgba(251,191,36,0.5)';ctx.shadowBlur=6;
+    ctx.beginPath();ctx.arc(satX,skyH*.1,2.5,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+    ctx.strokeStyle='rgba(251,191,36,0.3)';ctx.lineWidth=.5;
+    ctx.beginPath();ctx.moveTo(satX-8,skyH*.1);ctx.lineTo(satX+8,skyH*.1);ctx.stroke();
+  }
+
+  // nuvens
+  const nuvAlpha=isDia?0.12:0.06;
+  for(let i=0;i<3;i++){
+    const nx=((i*W*.4+animT*(isDia?4:1.5))%(W+80))-40;
+    const ny=skyH*(.2+i*.12);
+    ctx.fillStyle=`rgba(150,170,200,${nuvAlpha})`;
+    ctx.beginPath();ctx.arc(nx,ny,20,0,Math.PI*2);ctx.fill();
+    ctx.beginPath();ctx.arc(nx+18,ny-6,15,0,Math.PI*2);ctx.fill();
+    ctx.beginPath();ctx.arc(nx+35,ny+2,18,0,Math.PI*2);ctx.fill();
+  }
+
+  // ── RIO ──
+  const riverY=skyH;
+  const riverGrd=ctx.createLinearGradient(0,riverY,0,H);
+  if(isDia){riverGrd.addColorStop(0,'#0a2848');riverGrd.addColorStop(.4,'#082038');riverGrd.addColorStop(1,'#061020');}
+  else{riverGrd.addColorStop(0,'#040c18');riverGrd.addColorStop(.4,'#030a12');riverGrd.addColorStop(1,'#02060c');}
+  ctx.fillStyle=riverGrd;ctx.fillRect(0,riverY,W,H-riverY);
+
+  // ondas rio
+  for(let row=0;row<5;row++){
+    const wy=riverY+15+row*25;
+    const alpha=(isDia?0.07:0.04)+row*.02;
+    ctx.strokeStyle=`rgba(${isDia?'30,80,130':'15,40,70'},${alpha})`;ctx.lineWidth=.8+row*.2;
+    ctx.beginPath();
+    for(let k=0;k<=W;k+=2){
+      const y=wy+Math.sin((k/W)*Math.PI*6+waveT+row*.8)*(1.5+row*.4);
+      k===0?ctx.moveTo(k,y):ctx.lineTo(k,y);
+    }ctx.stroke();
+  }
+
+  // reflexo do sol/lua na água
+  if(isDia){
+    const rf=ctx.createLinearGradient(W*.3,riverY,W*.7,riverY+40);
+    rf.addColorStop(0,'transparent');rf.addColorStop(.5,'rgba(255,220,60,0.06)');rf.addColorStop(1,'transparent');
+    ctx.fillStyle=rf;ctx.fillRect(0,riverY,W,40);
+  }else{
+    // reflexo lua
+    const rf=ctx.createLinearGradient(W*.6,riverY,W*.9,riverY+30);
+    rf.addColorStop(0,'transparent');rf.addColorStop(.5,'rgba(200,210,230,0.05)');rf.addColorStop(1,'transparent');
+    ctx.fillStyle=rf;ctx.fillRect(0,riverY,W,30);
+  }
+
+  // floresta margem
+  ctx.fillStyle=isDia?'#061810':'#030a08';
+  ctx.beginPath();ctx.moveTo(0,riverY);
+  for(let k=0;k<=W;k+=6){const y=riverY-8-Math.abs(Math.sin(k/W*Math.PI*10+.3))*10;ctx.lineTo(k,y);}
+  ctx.lineTo(W,riverY);ctx.closePath();ctx.fill();
+
+  // ── BALSA EMPURRADOR (chata na frente + empurrador atrás) ──
+  const roll=Math.sin(animT*.35)*1.5;
+  ctx.save();ctx.translate(W/2,riverY+H*.25);ctx.rotate(roll*Math.PI/180);ctx.translate(-W/2,-riverY-H*.25);
+
+  const waterLine=riverY+H*.06;
+  const navAlpha=isDia?1:0.9;
+
+  /* CHATA (barcaça plana — frente) */
+  const chataX=W*.04,chataW=W*.58,chataH=H*.15,chataY=waterLine-chataH*.3;
+
+  // casco chata
+  const chataGrd=ctx.createLinearGradient(chataX,chataY,chataX+chataW,chataY);
+  chataGrd.addColorStop(0,'#101820');chataGrd.addColorStop(.2,'#1a2830');
+  chataGrd.addColorStop(.8,'#1a2830');chataGrd.addColorStop(1,'#101820');
+  ctx.fillStyle=chataGrd;ctx.globalAlpha=navAlpha;
+  ctx.beginPath();
+  ctx.moveTo(chataX+8,chataY);ctx.lineTo(chataX+chataW,chataY);
+  ctx.lineTo(chataX+chataW,chataY+chataH);ctx.lineTo(chataX,chataY+chataH);
+  ctx.quadraticCurveTo(chataX-4,chataY+chataH*.5,chataX+6,chataY);
+  ctx.fill();
+  ctx.strokeStyle='#2a3840';ctx.lineWidth=1;
+  ctx.beginPath();
+  ctx.moveTo(chataX+8,chataY);ctx.lineTo(chataX+chataW,chataY);
+  ctx.lineTo(chataX+chataW,chataY+chataH);ctx.lineTo(chataX,chataY+chataH);
+  ctx.quadraticCurveTo(chataX-4,chataY+chataH*.5,chataX+6,chataY);ctx.stroke();
+
+  // linha d'água chata
+  ctx.strokeStyle=`rgba(30,70,110,0.4)`;ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(chataX,waterLine);ctx.lineTo(chataX+chataW,waterLine);ctx.stroke();
+
+  // ── 4 TANQUES QUADRADOS NA CHATA ──
+  const tqW=chataW*.21,tqH=chataH*1.1;
+  const tqXs=[chataX+chataW*.02,chataX+chataW*.25,chataX+chataW*.49,chataX+chataW*.72];
+  const tqNomes=['DIESEL','GASOLINA','S10','ÓLEO C.'];
+
+  tqXs.forEach((tx,i)=>{
+    const temp=t[i];
+    const estado=estados[i];
+    const cor=cors[i];
+    const R_pt=pt100R(temp);
+    const nivelFrac=0.40+Math.sin(animT*.18+i*.9)*.04;
+    const tqY=chataY-tqH*.72;
+
+    // casco tanque quadrado
+    const tGrd=ctx.createLinearGradient(tx,tqY,tx+tqW,tqY);
+    tGrd.addColorStop(0,'#0e1828');tGrd.addColorStop(.5,'#182438');tGrd.addColorStop(1,'#0e1828');
+    ctx.fillStyle=tGrd;rrect(ctx,tx,tqY,tqW,tqH,3);ctx.fill();
+    ctx.strokeStyle=cor;ctx.lineWidth=1.2;ctx.shadowColor=cor;ctx.shadowBlur=isDia?4:6;
+    rrect(ctx,tx,tqY,tqW,tqH,3);ctx.stroke();ctx.shadowBlur=0;
+
+    // fluido
+    const fluidY=tqY+tqH*(1-nivelFrac);
+    const fluidH=tqH*nivelFrac;
+    ctx.save();ctx.beginPath();rrect(ctx,tx+1,tqY+1,tqW-2,tqH-2,2);ctx.clip();
+    let fc,fd;
+    if(estado==='SÓLIDO'){fc='rgba(80,140,210,0.9)';fd='rgba(50,90,160,0.9)';}
+    else if(estado==='VISCOSO'){fc='rgba(200,140,20,0.9)';fd='rgba(140,90,10,0.9)';}
+    else if(estado==='VAPORES'){fc='rgba(230,80,40,0.55)';fd='rgba(180,50,20,0.55)';}
+    else{const tf=Math.min(1,Math.max(0,(temp-20)/40));const r2=Math.round(170+tf*60),g2=Math.round(100-tf*45);fc=`rgba(${r2},${g2},10,0.88)`;fd=`rgba(${Math.round(r2*.55)},${Math.round(g2*.55)},10,0.88)`;}
+    const fGrd2=ctx.createLinearGradient(tx,fluidY,tx+tqW,fluidY+fluidH);
+    fGrd2.addColorStop(0,fc);fGrd2.addColorStop(1,fd);
+    ctx.fillStyle=fGrd2;ctx.fillRect(tx,fluidY,tqW,fluidH);
+    // onda
+    if(estado!=='SÓLIDO'){
+      const wA=estado==='VISCOSO'?.4:1.2;
+      ctx.beginPath();ctx.fillStyle=fc;ctx.moveTo(tx,fluidY);
+      for(let k=0;k<=tqW;k+=2){const wy=fluidY+Math.sin((k/tqW)*Math.PI*4+waveT*1.1+i)*wA;k===0?ctx.moveTo(tx+k,wy):ctx.lineTo(tx+k,wy);}
+      ctx.lineTo(tx+tqW,fluidY+fluidH);ctx.lineTo(tx,fluidY+fluidH);ctx.closePath();ctx.fill();
+    }
+    // vapores
+    if(estado==='VAPORES'){
+      for(let v=0;v<3;v++){
+        const vx=tx+tqW*.2+tqW*.6*((v*.37+animT*.06)%1);
+        const vy=fluidY-((v*.2+animT*.07)%1)*20;
+        ctx.fillStyle=`rgba(230,80,40,${0.15+.1*Math.abs(Math.sin(animT+v))})`;
+        ctx.beginPath();ctx.arc(vx,vy,2,0,Math.PI*2);ctx.fill();
+      }
+    }
+    ctx.restore();
+
+    // PT100 cabeçote
+    ctx.fillStyle='#1a2535';ctx.strokeStyle=cor;ctx.lineWidth=.8;
+    rrect(ctx,tx+tqW-10,tqY-12,10,9,1);ctx.fill();rrect(ctx,tx+tqW-10,tqY-12,10,9,1);ctx.stroke();
+    ctx.font='5px Courier New';ctx.fillStyle=cor;ctx.fillText('PT',tx+tqW-9,tqY-5);
+    // fio sensor
+    ctx.strokeStyle=cor;ctx.lineWidth=.8;ctx.setLineDash([1,2]);
+    ctx.beginPath();ctx.moveTo(tx+tqW-5,tqY);ctx.lineTo(tx+tqW-5,fluidY+fluidH*.4);ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle=cor;ctx.shadowColor=cor;ctx.shadowBlur=4;
+    ctx.beginPath();ctx.arc(tx+tqW-5,fluidY+fluidH*.4,2,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+
+    // label
+    ctx.font='bold 6px Courier New';ctx.fillStyle=cor;
+    ctx.fillText('T-0'+(i+1),tx+1,tqY+9);
+    ctx.font='5px Courier New';ctx.fillStyle='rgba(180,200,220,0.6)';
+    ctx.fillText(tqNomes[i],tx+1,tqY+17);
+    ctx.fillStyle=cor;ctx.font='bold 6px Courier New';
+    ctx.fillText(temp.toFixed(0)+'°',tx+1,tqY+tqH-8);
+  });
+
+  /* EMPURRADOR (estrutura atrás) */
+  const empX=W*.60,empW=W*.34,empH=H*.28,empY=waterLine-empH*.55;
+
+  // casco empurrador
+  const empGrd=ctx.createLinearGradient(empX,empY,empX+empW,empY);
+  empGrd.addColorStop(0,'#182030');empGrd.addColorStop(.5,'#263040');empGrd.addColorStop(1,'#182030');
+  ctx.fillStyle=empGrd;
+  ctx.beginPath();
+  ctx.moveTo(empX,empY+4);ctx.lineTo(empX+empW-6,empY);ctx.lineTo(empX+empW,empY+empH*.5);
+  ctx.quadraticCurveTo(empX+empW,empY+empH,empX+empW*.7,empY+empH);
+  ctx.lineTo(empX+empW*.3,empY+empH);ctx.quadraticCurveTo(empX,empY+empH,empX,empY+empH*.5);
+  ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#2a3848';ctx.lineWidth=1;
+  ctx.beginPath();
+  ctx.moveTo(empX,empY+4);ctx.lineTo(empX+empW-6,empY);ctx.lineTo(empX+empW,empY+empH*.5);
+  ctx.quadraticCurveTo(empX+empW,empY+empH,empX+empW*.7,empY+empH);
+  ctx.lineTo(empX+empW*.3,empY+empH);ctx.quadraticCurveTo(empX,empY+empH,empX,empY+empH*.5);
+  ctx.stroke();
+
+  // linha d'água empurrador
+  ctx.strokeStyle='rgba(30,70,110,0.4)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(empX,waterLine);ctx.lineTo(empX+empW,waterLine);ctx.stroke();
+
+  // superestrutura cabine
+  const cabX=empX+empW*.15,cabY=empY-H*.18,cabW=empW*.7,cabH=H*.18;
+  const cabGrd=ctx.createLinearGradient(cabX,cabY,cabX+cabW,cabY);
+  cabGrd.addColorStop(0,'#1a2a3a');cabGrd.addColorStop(.5,'#2a3a4a');cabGrd.addColorStop(1,'#1a2a3a');
+  ctx.fillStyle=cabGrd;rrect(ctx,cabX,cabY,cabW,cabH,3);ctx.fill();
+  ctx.strokeStyle='#3a4a5a';ctx.lineWidth=1;rrect(ctx,cabX,cabY,cabW,cabH,3);ctx.stroke();
+
+  // janelas cabine
+  for(let i=0;i<4;i++){
+    const wx=cabX+5+i*(cabW-10)/4;
+    const wy=cabY+8;
+    const wOn=!isDia||(Math.sin(animT*.2+i)>.0);
+    ctx.fillStyle=wOn?(isDia?'rgba(200,220,255,0.3)':'rgba(255,220,80,0.6)'):'rgba(10,20,30,0.8)';
+    rrect(ctx,wx,wy,10,7,1);ctx.fill();
+    if(!isDia&&wOn){ctx.shadowColor='rgba(255,220,80,0.4)';ctx.shadowBlur=5;rrect(ctx,wx,wy,10,7,1);ctx.fill();ctx.shadowBlur=0;}
+  }
+
+  // ── PAINEL SOLAR NO TOPO DA CABINE ──
+  const panX=cabX+cabW*.08,panY=cabY-H*.06,panW=cabW*.85,panH=H*.05;
+  // estrutura suporte
+  ctx.strokeStyle='#2a3848';ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(panX,cabY);ctx.lineTo(panX,panY+panH);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(panX+panW,cabY);ctx.lineTo(panX+panW,panY+panH);ctx.stroke();
+
+  // painel solar
+  const panGrd=ctx.createLinearGradient(panX,panY,panX,panY+panH);
+  if(isDia&&pSolar>10){
+    panGrd.addColorStop(0,'rgba(20,60,140,0.95)');panGrd.addColorStop(.5,'rgba(30,80,180,0.95)');panGrd.addColorStop(1,'rgba(20,60,140,0.95)');
+  }else{
+    panGrd.addColorStop(0,'rgba(10,20,50,0.9)');panGrd.addColorStop(1,'rgba(8,16,38,0.9)');
+  }
+  ctx.fillStyle=panGrd;rrect(ctx,panX,panY,panW,panH,2);ctx.fill();
+  ctx.strokeStyle=isDia&&pSolar>10?'rgba(100,160,255,0.6)':'rgba(40,60,100,0.5)';ctx.lineWidth=1;
+  rrect(ctx,panX,panY,panW,panH,2);ctx.stroke();
+
+  // células solares (grade)
+  const nCols=6,nRows=2;
+  const cW2=(panW-4)/nCols,cH2=(panH-4)/nRows;
+  for(let r=0;r<nRows;r++){
+    for(let c=0;c<nCols;c++){
+      const cx2=panX+2+c*cW2,cy2=panY+2+r*cH2;
+      const brillo=isDia&&pSolar>10?0.25+0.15*Math.sin(animT*.5+r+c):.05;
+      ctx.fillStyle=`rgba(40,100,220,${brillo})`;
+      ctx.fillRect(cx2+.5,cy2+.5,cW2-1,cH2-1);
+      ctx.strokeStyle=`rgba(20,50,120,0.4)`;ctx.lineWidth=.4;
+      ctx.strokeRect(cx2+.5,cy2+.5,cW2-1,cH2-1);
+    }
+  }
+
+  // brilho solar no painel
+  if(isDia&&pSolar>50){
+    const shine=ctx.createLinearGradient(panX,panY,panX+panW*.4,panY+panH);
+    shine.addColorStop(0,`rgba(255,255,255,${pSolar/1000})`);shine.addColorStop(1,'transparent');
+    ctx.fillStyle=shine;rrect(ctx,panX,panY,panW,panH,2);ctx.fill();
+    // seta energia descendo para bateria
+    if(pSolar>30){
+      const arrX=panX+panW*.5,arrY1=panY+panH,arrY2=cabY;
+      ctx.strokeStyle=`rgba(255,220,60,${pSolar/300})`;ctx.lineWidth=1.5;ctx.setLineDash([3,3]);
+      ctx.lineDashOffset=-(animT*6)%12;
+      ctx.beginPath();ctx.moveTo(arrX,arrY1);ctx.lineTo(arrX,arrY2);ctx.stroke();
+      ctx.setLineDash([]);
+      // label watt
+      ctx.font='bold 7px Courier New';ctx.fillStyle='rgba(255,220,60,0.8)';
+      ctx.fillText(Math.round(pSolar)+'W',panX+panW+3,panY+panH/2+3);
+    }
+  }
+
+  // label painel solar
+  ctx.font='bold 6px Courier New';
+  ctx.fillStyle=isDia&&pSolar>10?'rgba(100,160,255,0.8)':'rgba(40,60,100,0.6)';
+  ctx.fillText('☀ 200Wp',panX+2,panY+panH+9);
+
+  // mastro / antena VSAT
+  const mastX=cabX+cabW*.5,mastY=cabY-H*.02,mastTop=mastY-H*.12;
+  ctx.strokeStyle='#2a3848';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(mastX,mastY);ctx.lineTo(mastX,mastTop);ctx.stroke();
+  // prato VSAT
+  const vsatY=mastTop+6;
+  ctx.strokeStyle=isDia?'rgba(251,191,36,0.7)':'rgba(251,191,36,0.9)';ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.arc(mastX,vsatY,8,-Math.PI*.8,-.2);ctx.stroke();
+  ctx.strokeStyle='rgba(251,191,36,0.5)';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(mastX,vsatY);ctx.lineTo(mastX,mastTop-3);ctx.stroke();
+  const sp=0.3+0.7*Math.abs(Math.sin(animT*1.5));
+  ctx.fillStyle=`rgba(251,191,36,${sp})`;ctx.shadowColor='rgba(251,191,36,0.7)';ctx.shadowBlur=isDia?4:8;
+  ctx.beginPath();ctx.arc(mastX,mastTop-3,2.5,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+
+  // linha sinal satélite → satélite no céu
+  if(!isDia){
+    const satX2=(animT*8)%(W+40)-20;
+    ctx.strokeStyle='rgba(251,191,36,0.08)';ctx.lineWidth=.5;ctx.setLineDash([2,6]);
+    ctx.beginPath();ctx.moveTo(mastX,mastTop-3);ctx.lineTo(satX2,skyH*.1);ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  // chaminé empurrador
+  const chimX=empX+empW*.25,chimY2=cabY-H*.05;
+  ctx.fillStyle='#1a2535';ctx.strokeStyle='#2a3545';ctx.lineWidth=1;
+  rrect(ctx,chimX-4,chimY2,8,H*.1,2);ctx.fill();rrect(ctx,chimX-4,chimY2,8,H*.1,2);ctx.stroke();
+  for(let s=0;s<4;s++){
+    const sp=((s/4+animT*.025)%1);
+    const sx=chimX+Math.sin(animT*.4+s)*5*sp;
+    const sy=chimY2-sp*30;
+    const sa=(1-sp)*(isDia?.15:.08);
+    ctx.fillStyle=`rgba(140,150,160,${sa})`;
+    ctx.beginPath();ctx.arc(sx,sy,3+sp*6,0,Math.PI*2);ctx.fill();
+  }
+
+  // helice propulsão (empurrador tem propulsores)
+  const propY=waterLine+H*.04;
+  [[empX+empW*.25,propY],[empX+empW*.75,propY]].forEach(([px,py])=>{
+    ctx.save();ctx.translate(px,py);ctx.rotate(animT*8);
+    for(let i=0;i<3;i++){
+      const a=i/3*Math.PI*2;
+      ctx.strokeStyle='rgba(60,100,140,0.6)';ctx.lineWidth=2;ctx.lineCap='round';
+      ctx.beginPath();ctx.moveTo(2*Math.cos(a),2*Math.sin(a));ctx.lineTo(10*Math.cos(a),10*Math.sin(a));ctx.stroke();
+    }
+    ctx.fillStyle='#2a3a4a';ctx.beginPath();ctx.arc(0,0,3,0,Math.PI*2);ctx.fill();
+    ctx.restore();
+  });
+
+  // ── BATERIA / SISTEMA ENERGIA NOTURNO ──
+  if(!isDia){
+    // display bateria no casco
+    const bx=empX+empW*.35,by=empY+H*.06;
+    const bcor=batPct>50?'rgba(61,174,43,0.7)':batPct>25?'rgba(232,160,32,0.7)':'rgba(226,75,74,0.7)';
+    ctx.fillStyle='rgba(4,8,16,0.8)';rrect(ctx,bx,by,40,22,2);ctx.fill();
+    ctx.strokeStyle=bcor;ctx.lineWidth=.8;rrect(ctx,bx,by,40,22,2);ctx.stroke();
+    ctx.font='bold 7px Courier New';ctx.fillStyle=bcor;
+    ctx.fillText('🔋 '+Math.round(batPct)+'%',bx+3,by+9);
+    ctx.font='6px Courier New';ctx.fillStyle='rgba(34,211,238,0.6)';
+    ctx.fillText('BAT:'+Math.round(batPct*4.8/100*10)/10+'kWh',bx+3,by+18);
+  }
+
+  ctx.globalAlpha=1;
+  ctx.restore();
+
+  // esteira propulsão
+  for(let s=0;s<8;s++){
+    const sp=((s/8+animT*.04)%1);
+    const sx=W*.62+sp*W*.3;
+    const sy=waterLine+H*.05+Math.sin(sp*Math.PI*2)*.5;
+    ctx.fillStyle=`rgba(${isDia?'40,90,140':'20,50,80'},${(1-sp)*.18})`;
+    ctx.beginPath();ctx.ellipse(sx,sy,sp*5+1,2,0,0,Math.PI*2);ctx.fill();
+  }
+
+  // ── INFO OVERLAY ──
+  const pos=navPos();
+  const dn2=isDia?'☀ DIA':'🌙 NOITE';
+  ctx.font='bold 7px Courier New';ctx.fillStyle='rgba(251,191,36,0.75)';
+  ctx.shadowColor='rgba(251,191,36,0.4)';ctx.shadowBlur=4;
+  ctx.fillText('🛰 '+pos.lat.toFixed(2)+'° / '+pos.lon.toFixed(1)+'°  '+dn2,6,H-28);ctx.shadowBlur=0;
+  ctx.font='6px Courier New';ctx.fillStyle='rgba(61,174,43,0.65)';
+  ctx.fillText('→ '+pos.proximo+'  |  bat:'+Math.round(batPct)+'%  |  solar:'+Math.round(dn.pSolar)+'W',6,H-17);
+  ctx.fillStyle='rgba(61,174,43,0.35)';
+  ctx.fillText('dev: Iderlan — Eng. Instrumentação Industrial · Região Norte · AM',6,H-6);
+}
+
+/* ══ TANQUES PAINEL ══ */
+function drawTanques(st){
+  const cv=document.getElementById('cv2');if(!cv)return;
+  const pw=cv.parentElement.offsetWidth||300,ph=cv.parentElement.offsetHeight||440;
+  if(cv.width!==pw||cv.height!==ph){cv.width=pw;cv.height=ph;}
+  const ctx=cv.getContext('2d'),W=pw,H=ph;
+  ctx.clearRect(0,0,W,H);ctx.fillStyle='#03050c';ctx.fillRect(0,0,W,H);
+
+  const{t}=st;
+  const tipos=['diesel','gasolina','s10','oleo'];
+  const estados=t.map((temp,i)=>estadoFisico(temp,tipos[i]));
+  const cors=estados.map(e=>corEstado(e));
+  const nomes=['Diesel','Gasolina','S10','Óleo Comb.'];
+  const cols=2,padX=10,padY=8;
+  const tW=(W-padX*3)/cols,tH=(H-padY*3)/cols;
+
+  ctx.strokeStyle='#080c14';ctx.lineWidth=.3;
+  for(let i=1;i<5;i++){const x=W*i/5;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+
+  for(let i=0;i<4;i++){
+    const col=i%2,row=Math.floor(i/2);
+    const tx=padX+col*(tW+padX),ty=padY+row*(tH+padY);
+    const temp=t[i],estado=estados[i],cor=cors[i];
+    const R_pt=pt100R(temp),rho=densidadeDiesel(temp),visc=viscosidade(temp);
+
+    // tanque
+    const tgGrd=ctx.createLinearGradient(tx,ty,tx+tW,ty);
+    tgGrd.addColorStop(0,'#0a1420');tgGrd.addColorStop(.5,'#14202e');tgGrd.addColorStop(1,'#0a1420');
+    ctx.fillStyle=tgGrd;rrect(ctx,tx,ty,tW,tH,4);ctx.fill();
+    ctx.strokeStyle=cor;ctx.lineWidth=1.5;ctx.shadowColor=cor;ctx.shadowBlur=4;
+    rrect(ctx,tx,ty,tW,tH,4);ctx.stroke();ctx.shadowBlur=0;
+
+    // header
+    const hdH=18;
+    ctx.fillStyle=cor+'20';ctx.fillRect(tx+1,ty+1,tW-2,hdH);
+    ctx.font='bold 8px Courier New';ctx.fillStyle=cor;
+    ctx.fillText('T-0'+(i+1)+' '+nomes[i].toUpperCase(),tx+4,ty+12);
+
+    // chip estado
+    ctx.fillStyle=cor+'30';rrect(ctx,tx+tW-50,ty+4,46,11,2);ctx.fill();
+    ctx.strokeStyle=cor+'55';ctx.lineWidth=.7;rrect(ctx,tx+tW-50,ty+4,46,11,2);ctx.stroke();
+    ctx.font='bold 6px Courier New';ctx.fillStyle=cor;ctx.fillText(estado,tx+tW-48,ty+12);
+
+    // fluido
+    const bodyY=ty+hdH+2,bodyH=tH-hdH-90,bodyW=tW-2;
+    const nF=0.42+Math.sin(animT*.15+i*.9)*.04;
+    const fluidY=bodyY+bodyH*(1-nF),fluidH=bodyH*nF;
+    ctx.fillStyle='#05080f';ctx.fillRect(tx+1,bodyY,bodyW,bodyH);
+    if(nF>0.01){
+      ctx.save();ctx.beginPath();ctx.rect(tx+1,bodyY,bodyW,bodyH);ctx.clip();
+      let fc,fd;
+      if(estado==='SÓLIDO'){fc='rgba(80,140,210,0.9)';fd='rgba(50,90,160,0.9)';}
+      else if(estado==='VISCOSO'){fc='rgba(200,140,20,0.9)';fd='rgba(140,90,10,0.9)';}
+      else if(estado==='VAPORES'){fc='rgba(230,80,40,0.55)';fd='rgba(180,50,20,0.55)';}
+      else{const tf=Math.min(1,Math.max(0,(temp-20)/40));const r2=Math.round(170+tf*60),g2=Math.round(100-tf*45);fc=`rgba(${r2},${g2},10,0.88)`;fd=`rgba(${Math.round(r2*.55)},${Math.round(g2*.55)},10,0.88)`;}
+      const fGrd3=ctx.createLinearGradient(tx,fluidY,tx+bodyW,fluidY+fluidH);
+      fGrd3.addColorStop(0,fc);fGrd3.addColorStop(1,fd);
+      ctx.fillStyle=fGrd3;ctx.fillRect(tx+1,fluidY,bodyW,fluidH);
+      if(estado!=='SÓLIDO'){
+        const wA=estado==='VISCOSO'?.5:1.8;
+        ctx.beginPath();ctx.fillStyle=fc;ctx.moveTo(tx+1,fluidY);
+        for(let k=0;k<=bodyW;k+=2){const wy=fluidY+Math.sin((k/bodyW)*Math.PI*5+waveT+i)*wA;k===0?ctx.moveTo(tx+1+k,wy):ctx.lineTo(tx+1+k,wy);}
+        ctx.lineTo(tx+bodyW,fluidY+fluidH);ctx.lineTo(tx+1,fluidY+fluidH);ctx.closePath();ctx.fill();
+      }
+      if(estado==='VAPORES'){
+        for(let v=0;v<4;v++){
+          const vx=tx+6+bodyW*.85*((v*.37+animT*.07)%1);
+          const vy=fluidY-((v*.22+animT*.06)%1)*28;
+          ctx.fillStyle=`rgba(230,80,40,${0.15+.1*Math.abs(Math.sin(animT+v))})`;
+          ctx.beginPath();ctx.arc(vx,vy,2,0,Math.PI*2);ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+
+    // escala temperatura
+    const scX=tx+tW-10,scY=bodyY+4,scH=bodyH-8;
+    ctx.strokeStyle='#1a2535';ctx.lineWidth=.5;ctx.beginPath();ctx.moveTo(scX,scY);ctx.lineTo(scX,scY+scH);ctx.stroke();
+    [-20,0,20,40,60,80,100].forEach(tM=>{
+      const y=scY+scH*(1-(tM+20)/120);
+      if(y<scY||y>scY+scH)return;
+      ctx.strokeStyle='#1a2535';ctx.lineWidth=.5;ctx.beginPath();ctx.moveTo(scX-3,y);ctx.lineTo(scX+2,y);ctx.stroke();
+      if(tM%40===0){ctx.font='5px Courier New';ctx.fillStyle='#2a3a50';ctx.fillText(tM+'°',scX-18,y+2);}
+    });
+    const tpY=scY+scH*(1-(temp+20)/120);
+    ctx.fillStyle=cor;ctx.shadowColor=cor;ctx.shadowBlur=5;
+    ctx.beginPath();ctx.moveTo(scX-2,tpY);ctx.lineTo(scX-6,tpY-3);ctx.lineTo(scX-6,tpY+3);ctx.closePath();ctx.fill();ctx.shadowBlur=0;
+
+    // PT100 display
+    const ptY=ty+tH-88;
+    ctx.fillStyle='#03060d';rrect(ctx,tx+2,ptY,tW-4,86,3);ctx.fill();
+    ctx.strokeStyle=cor+'44';ctx.lineWidth=.8;rrect(ctx,tx+2,ptY,tW-4,86,3);ctx.stroke();
+    ctx.fillStyle=cor+'20';ctx.fillRect(tx+2,ptY,tW-4,13);
+    ctx.font='bold 7px Courier New';ctx.fillStyle=cor;ctx.shadowColor=cor;ctx.shadowBlur=3;
+    ctx.fillText('⚙ PT100-0'+(i+1),tx+4,ptY+9);ctx.shadowBlur=0;
+    const scanY=ptY+13+((animT*16)%73);
+    ctx.fillStyle='rgba(255,255,255,.007)';ctx.fillRect(tx+2,scanY,tW-4,1.5);
+    ctx.font='bold 12px Courier New';ctx.fillStyle=cor;ctx.shadowColor=cor;ctx.shadowBlur=4;
+    ctx.fillText(temp.toFixed(1)+'°C',tx+4,ptY+30);ctx.shadowBlur=0;
+    ctx.font='8px Courier New';ctx.fillStyle=cor+'bb';ctx.fillText('R = '+R_pt.toFixed(1)+' Ω',tx+4,ptY+43);
+    ctx.fillStyle='rgba(34,211,238,0.7)';ctx.fillText('ρ = '+rho.toFixed(0)+' kg/m³',tx+4,ptY+55);
+    ctx.fillStyle='rgba(167,139,250,0.7)';ctx.fillText('η = '+visc.toFixed(1)+' cSt',tx+4,ptY+67);
+    const bX=tx+4,bY=ptY+72,bW=tW-10,bH=3.5;
+    ctx.fillStyle='#0a1020';ctx.fillRect(bX,bY,bW,bH);
+    const bG=ctx.createLinearGradient(bX,0,bX+bW,0);
+    bG.addColorStop(0,'#3b82f6');bG.addColorStop(.5,cor);bG.addColorStop(1,'#e24b4a');
+    ctx.fillStyle=bG;ctx.fillRect(bX,bY,bW*Math.max(0,Math.min(1,(R_pt-100)/38)),bH);
+    ctx.font='5px Courier New';ctx.fillStyle='#2a3a50';
+    ctx.fillText('100Ω',bX,bY+bH+8);ctx.fillText('138Ω',bX+bW-22,bY+bH+8);
+    ctx.fillStyle='rgba(34,211,238,0.4)';ctx.font='5px Courier New';
+    ctx.fillText('MB:4000'+(i+1)+'='+Math.round(temp*10),tx+4,ptY+84);
+  }
+  ctx.font='6px Courier New';ctx.fillStyle='rgba(61,174,43,0.3)';
+  ctx.fillText('dev: Iderlan — Eng. Instrumentação Industrial',5,H-4);
+}
+
+/* ══ TRENDS + MAPA + ENERGIA ══ */
+function drawTrends(dn){
+  const cv=document.getElementById('cv3');if(!cv)return;
+  const pw=cv.parentElement.offsetWidth||220,ph=cv.parentElement.offsetHeight||440;
+  if(cv.width!==pw||cv.height!==ph){cv.width=pw;cv.height=ph;}
+  const ctx=cv.getContext('2d'),W=pw,H=ph;
+  ctx.clearRect(0,0,W,H);ctx.fillStyle='#03050a';ctx.fillRect(0,0,W,H);
+
+  const trendH=Math.floor(H*.48);
+  const enH=Math.floor(H*.22);
+  const mapH=H-trendH-enH;
+
+  // ── TRENDS 4 TEMPERATURAS ──
+  const cfgs=[
+    {data:TR.t1,col:'#e8a020',lbl:'T-01',mn:-20,mx:100},
+    {data:TR.t2,col:'#3dae2b',lbl:'T-02',mn:-20,mx:100},
+    {data:TR.t3,col:'#3b82f6',lbl:'T-03',mn:-20,mx:100},
+    {data:TR.t4,col:'#e24b4a',lbl:'T-04',mn:-20,mx:100},
+  ];
+  const pH=Math.floor(trendH/4);
+  cfgs.forEach((cfg,i)=>{
+    const oy=i*pH;
+    ctx.fillStyle=i%2===0?'#03050a':'#050810';ctx.fillRect(0,oy,W,pH);
+    ctx.strokeStyle='#080c14';ctx.lineWidth=.3;ctx.beginPath();ctx.moveTo(0,oy);ctx.lineTo(W,oy);ctx.stroke();
+    ctx.strokeStyle='#080c14';ctx.lineWidth=.3;
+    for(let j=1;j<4;j++){const y=oy+pH*j/4;ctx.beginPath();ctx.moveTo(20,y);ctx.lineTo(W-2,y);ctx.stroke();}
+    // zonas estado
+    const zones=[{t:60,c:'rgba(226,75,74,0.06)'},{t:20,c:'rgba(61,174,43,0.04)'},{t:0,c:'rgba(232,160,32,0.06)'}];
+    zones.forEach(z=>{
+      const yz=oy+pH*(1-(z.t-cfg.mn)/(cfg.mx-cfg.mn));
+      if(yz>=oy&&yz<=oy+pH){
+        ctx.strokeStyle=z.c.replace('0.0','0.25');ctx.lineWidth=.5;ctx.setLineDash([2,3]);
+        ctx.beginPath();ctx.moveTo(20,yz);ctx.lineTo(W-2,yz);ctx.stroke();ctx.setLineDash([]);
+      }
+    });
+    ctx.font='bold 7px Courier New';ctx.fillStyle=cfg.col;ctx.fillText(cfg.lbl,22,oy+9);
+    if(cfg.data.length<2)return;
+    const n=cfg.data.length;
+    ctx.beginPath();
+    cfg.data.forEach((v,k)=>{const x=20+(W-24)*k/(TMAX-1);const y=Math.max(oy+1,Math.min(oy+pH-1,oy+pH*(1-(v-cfg.mn)/(cfg.mx-cfg.mn))));k===0?ctx.moveTo(x,y):ctx.lineTo(x,y);});
+    ctx.lineTo(20+(W-24)*(n-1)/(TMAX-1),oy+pH-1);ctx.lineTo(20,oy+pH-1);ctx.closePath();ctx.fillStyle=cfg.col+'12';ctx.fill();
+    ctx.shadowColor=cfg.col;ctx.shadowBlur=4;
+    ctx.beginPath();ctx.strokeStyle=cfg.col;ctx.lineWidth=1.6;ctx.lineJoin='round';ctx.lineCap='round';
+    cfg.data.forEach((v,k)=>{const x=20+(W-24)*k/(TMAX-1);const y=Math.max(oy+2,Math.min(oy+pH-2,oy+pH*(1-(v-cfg.mn)/(cfg.mx-cfg.mn))));k===0?ctx.moveTo(x,y):ctx.lineTo(x,y);});
+    ctx.stroke();ctx.shadowBlur=0;
+    const lv=cfg.data[n-1];
+    const lx=20+(W-24)*(n-1)/(TMAX-1);
+    const ly=Math.max(oy+2,Math.min(oy+pH-2,oy+pH*(1-(lv-cfg.mn)/(cfg.mx-cfg.mn))));
+    ctx.fillStyle=cfg.col;ctx.shadowColor=cfg.col;ctx.shadowBlur=6;
+    ctx.beginPath();ctx.arc(lx,ly,3,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+    ctx.font='bold 7px Courier New';ctx.fillStyle=cfg.col;
+    ctx.fillText(lv.toFixed(0)+'°',lx-18,ly>oy+pH-10?ly-3:ly+10);
+  });
+
+  // ── ENERGIA SOLAR/BATERIA TREND ──
+  const enY=trendH;
+  ctx.fillStyle='#04060d';ctx.fillRect(0,enY,W,enH);
+  ctx.strokeStyle='#080c14';ctx.lineWidth=.5;ctx.beginPath();ctx.moveTo(0,enY);ctx.lineTo(W,enY);ctx.stroke();
+  ctx.font='bold 7px Courier New';ctx.fillStyle='#fbbf24';ctx.fillText('☀ SOLAR (W)',22,enY+9);
+  ctx.fillStyle='#3dae2b';ctx.fillText('🔋 BAT (%)',22,enY+17);
+
+  // ciclo dia/noite fundo
+  const isDia=dn.isDia;
+  ctx.fillStyle=isDia?'rgba(255,220,60,0.03)':'rgba(100,80,180,0.04)';ctx.fillRect(0,enY,W,enH);
+
+  if(TR.sol.length>1){
+    const n=TR.sol.length;
+    // solar
+    ctx.shadowColor='#fbbf24';ctx.shadowBlur=4;
+    ctx.beginPath();ctx.strokeStyle='#fbbf24';ctx.lineWidth=1.5;ctx.lineJoin='round';ctx.lineCap='round';
+    TR.sol.forEach((v,k)=>{const x=20+(W-24)*k/(TMAX-1);const y=Math.max(enY+2,Math.min(enY+enH-2,enY+enH*(1-v/200)));k===0?ctx.moveTo(x,y):ctx.lineTo(x,y);});
+    ctx.stroke();ctx.shadowBlur=0;
+    // bat
+    ctx.shadowColor='#3dae2b';ctx.shadowBlur=4;
+    ctx.beginPath();ctx.strokeStyle='#3dae2b';ctx.lineWidth=1.5;ctx.lineJoin='round';
+    TR.bat.forEach((v,k)=>{const x=20+(W-24)*k/(TMAX-1);const y=Math.max(enY+2,Math.min(enY+enH-2,enY+enH*(1-v/100)));k===0?ctx.moveTo(x,y):ctx.lineTo(x,y);});
+    ctx.stroke();ctx.shadowBlur=0;
+    // live dots
+    const lsol=TR.sol[n-1],lbat=TR.bat[n-1];
+    const lx=20+(W-24)*(n-1)/(TMAX-1);
+    ctx.fillStyle='#fbbf24';ctx.beginPath();ctx.arc(lx,Math.max(enY+2,Math.min(enY+enH-2,enY+enH*(1-lsol/200))),3,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#3dae2b';ctx.beginPath();ctx.arc(lx,Math.max(enY+2,Math.min(enY+enH-2,enY+enH*(1-lbat/100))),3,0,Math.PI*2);ctx.fill();
+    // live values
+    ctx.font='bold 7px Courier New';
+    ctx.fillStyle='#fbbf24';ctx.fillText(Math.round(lsol)+'W',W-36,enY+9);
+    ctx.fillStyle='#3dae2b';ctx.fillText(Math.round(lbat)+'%',W-36,enY+18);
+  }
+
+  // ── MAPA ROTA ──
+  const mapY=trendH+enH;
+  ctx.fillStyle='#03050d';ctx.fillRect(0,mapY,W,mapH);
+  ctx.strokeStyle='#080c14';ctx.lineWidth=.5;ctx.beginPath();ctx.moveTo(0,mapY);ctx.lineTo(W,mapY);ctx.stroke();
+  ctx.font='bold 7px Courier New';ctx.fillStyle='rgba(251,191,36,0.7)';ctx.fillText('🛰 ROTA SOLIMÕES/AMAZONAS',6,mapY+10);
+
+  function proj(lat,lon){
+    const x=4+(W-8)*(lon-(-70.5))/((-59.5)-(-70.5));
+    const y=mapY+16+(mapH-22)*(lat-(-2.5))/((-4.8)-(-2.5));
+    return{x,y};
+  }
+
+  // rio
+  ctx.beginPath();ctx.strokeStyle='rgba(20,60,120,0.5)';ctx.lineWidth=7;ctx.lineCap='round';ctx.lineJoin='round';
+  ROTA.forEach((p,i)=>{const{x,y}=proj(p.lat,p.lon);i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);});ctx.stroke();
+  ctx.beginPath();ctx.strokeStyle=isDia?'rgba(30,80,160,0.3)':'rgba(20,50,100,0.25)';ctx.lineWidth=3;
+  ROTA.forEach((p,i)=>{const{x,y}=proj(p.lat,p.lon);i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);});ctx.stroke();
+
+  const pos=navPos();
+  // municípios
+  ROTA.forEach((p,i)=>{
+    const{x,y}=proj(p.lat,p.lon);
+    const isPast=navProg*(ROTA.length-1)>i;
+    const isProx=i===pos.idx+1;
+    ctx.fillStyle=isPast?'rgba(61,174,43,0.8)':isProx?'rgba(251,191,36,0.8)':'rgba(80,120,180,0.5)';
+    ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=isProx?5:0;
+    ctx.beginPath();ctx.arc(x,y,isProx?3.5:2.5,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;
+    ctx.font='5px Courier New';ctx.fillStyle=isProx?'rgba(251,191,36,0.8)':'rgba(80,120,180,0.5)';
+    ctx.fillText(p.nome,x+4,y+2);
+  });
+
+  // trilha
+  ctx.beginPath();ctx.strokeStyle='rgba(61,174,43,0.4)';ctx.lineWidth=1.2;ctx.setLineDash([2,3]);
+  ROTA.forEach((p,i)=>{
+    if(i/(ROTA.length-1)>navProg)return;
+    const{x,y}=proj(p.lat,p.lon);i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+  });
+  const np=proj(pos.lat,pos.lon);
+  ctx.lineTo(np.x,np.y);ctx.stroke();ctx.setLineDash([]);
+
+  // balsa
+  ctx.font='10px serif';ctx.fillStyle='rgba(61,174,43,0.9)';ctx.shadowColor='rgba(61,174,43,0.5)';ctx.shadowBlur=6;
+  ctx.fillText('⚓',np.x-5,np.y+4);ctx.shadowBlur=0;
+
+  // Modbus/energia info
+  ctx.font='6px Courier New';ctx.fillStyle='rgba(34,211,238,0.35)';
+  ctx.fillText('MB:'+mbFrame(1,3,0,13).slice(0,18),6,mapY+mapH-4);
+}
+
+/* ══ MAIN LOOP ══ */
+function loop(ts){
+  if(!lastTs)lastTs=ts;
+  const dt=Math.min(ts-lastTs,50);lastTs=ts;
+
+  if(!paused){
+    elapsed+=dt;animT+=dt/1000;waveT+=0.035;
+    navProg=Math.min(0.97,(elapsed%(STEP*PHASES.length))/(STEP*PHASES.length));
+  }
+
+  const st=getState();
+  const dn=getDayNight(animT);
+  updateBat(dt/1000,dn.pSolar,dn.isDia);
+  pushTrend(st.t,dn.pSolar,batPct);
+  updateUI(st,dn);
+  drawBalsa(st,dn);
+  drawTanques(st);
+  drawTrends(dn);
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
